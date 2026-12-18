@@ -143,6 +143,8 @@ services:
       - PLUGINS_DIR=${PLUGINS_DIR:-/app/data/plugins}
       # Security
       - API_MASTER_KEY=${API_MASTER_KEY:-}
+      - API_KEY_PEPPER=${API_KEY_PEPPER:-}
+      - CORS_ORIGINS=${CORS_ORIGINS:-}
       # Docker socket proxy (openwa-api never touches /var/run/docker.sock directly)
       - DOCKER_HOST=tcp://docker-proxy:2375
     volumes:
