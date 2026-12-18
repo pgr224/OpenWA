@@ -66,6 +66,7 @@
     "palette": "Palette"
   },
   "nav": {
+    "contacts": "Contacts",
     "dashboard": "Tableau de bord",
     "sessions": "Sessions",
     "chats": "Discussions",

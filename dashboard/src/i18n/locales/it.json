@@ -66,6 +66,7 @@
     "palette": "Tavolozza"
   },
   "nav": {
+    "contacts": "Contacts",
     "dashboard": "Dashboard",
     "sessions": "Sessioni",
     "chats": "Chat",

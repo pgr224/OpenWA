@@ -1337,8 +1337,32 @@ export class SessionService implements OnModuleDestroy, OnModuleInit, OnApplicat
 
     // Most-recent first, then bound the response window. Sorting before the cap means a capped
     // response is the N newest chats (what clients show first) rather than an arbitrary slice.
-    const chats = [...(await engine.getChats())].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-    return paginate(chats, opts.limit, opts.offset);
+    try {
+      const chats = [...(await engine.getChats())].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      return paginate(chats, opts.limit, opts.offset);
+    } catch (error) {
+      this.logger.warn(`Could not load live chats for session ${id}; attempting stored message history`);
+      const messages = await this.messageRepository.find({
+        where: { sessionId: id },
+        order: { createdAt: 'DESC' },
+        take: 5000,
+        select: ['chatId', 'chatName', 'body', 'type', 'timestamp', 'createdAt'],
+      });
+      if (!messages.length) throw error;
+      const chats = new Map<string, ChatSummary>();
+      for (const message of messages) {
+        if (!message.chatId || chats.has(message.chatId)) continue;
+        chats.set(message.chatId, {
+          id: message.chatId,
+          name: message.chatName || message.chatId,
+          isGroup: message.chatId.endsWith('@g.us'),
+          unreadCount: 0,
+          timestamp: message.timestamp || Math.floor(message.createdAt.getTime() / 1000),
+          lastMessage: message.type === 'location' ? '📍' : message.body || undefined,
+        });
+      }
+      return paginate([...chats.values()], opts.limit, opts.offset);
+    }
   }
 
   async sendSeen(id: string, chatId: string): Promise<boolean> {

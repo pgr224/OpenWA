@@ -486,7 +486,13 @@ export interface CheckNumberResponse {
   whatsappId: string | null;
 }
 
+export interface ManagedContact { id: string; phone: string; name: string; tags: string[]; groups: string[] }
 export const contactApi = {
+  listManaged: (sessionId: string) => request<ManagedContact[]>(`/sessions/${sessionId}/address-book`),
+  importManaged: (sessionId: string, contacts: Partial<ManagedContact>[]) => request(`/sessions/${sessionId}/address-book/import`, { method: 'POST', body: JSON.stringify({ contacts }) }),
+  importWhatsapp: (sessionId: string) => request(`/sessions/${sessionId}/address-book/import-whatsapp`, { method: 'POST' }),
+  updateManaged: (sessionId: string, id: string, contact: Omit<ManagedContact, 'id'>) => request(`/sessions/${sessionId}/address-book/${id}`, { method: 'PUT', body: JSON.stringify(contact) }),
+  deleteManaged: (sessionId: string, id: string) => request(`/sessions/${sessionId}/address-book/${id}`, { method: 'DELETE' }),
   checkNumber: (sessionId: string, number: string) =>
     request<CheckNumberResponse>(`/sessions/${sessionId}/contacts/check/${encodeURIComponent(number)}`),
 };

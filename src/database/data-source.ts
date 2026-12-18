@@ -18,6 +18,7 @@ const dataEntities = [
   sourceGlob('..', 'modules', 'webhook', '**', '*.entity{.ts,.js}'),
   sourceGlob('..', 'modules', 'message', '**', '*.entity{.ts,.js}'),
   sourceGlob('..', 'modules', 'template', '**', '*.entity{.ts,.js}'),
+  sourceGlob('..', 'modules', 'contact', '**', '*.entity{.ts,.js}'),
   sourceGlob('..', 'engine', '**', '*.entity{.ts,.js}'),
   sourceGlob('..', 'modules', 'integration', '**', '*.entity{.ts,.js}'),
 ];
