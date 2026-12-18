@@ -13,6 +13,7 @@ import {
 } from '../hooks/queries';
 import { PageHeader } from '../components/PageHeader';
 import { copyToClipboard } from '../utils/clipboard';
+import { TemplateBatch } from './TemplateBatch';
 import './Templates.css';
 
 type TemplateForm = {
@@ -214,6 +215,10 @@ export function Templates() {
           </select>
         }
       />
+
+      {canWrite && selectedSessionId && (
+        <TemplateBatch key={selectedSessionId} sessionId={selectedSessionId} templates={templates} />
+      )}
 
       {sessions.length === 0 ? (
         <div className="templates-empty-page">

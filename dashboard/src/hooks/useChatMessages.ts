@@ -24,22 +24,26 @@ export function messagesQueryKey(sessionId: string, chatId: string): MessagesQue
  * being observed (gcTime), so browsing several media-rich chats doesn't accumulate large slices.
  */
 export function useChatMessages(sessionId: string, chatId: string | null): UseQueryResult<ChatMessageView[], Error> {
-  return useQuery<ChatMessageView[], Error>({
+  const stored = useQuery<ChatMessageView[], Error>({
     queryKey: messagesQueryKey(sessionId, chatId ?? ''),
-    queryFn: async () => {
-      const [dbRes, historyRes] = await Promise.allSettled([
-        sessionApi.getChatMessages(sessionId, chatId!, 100),
-        sessionApi.getChatHistory(sessionId, chatId!, 100, false),
-      ]);
-      if (dbRes.status === 'rejected' && historyRes.status === 'rejected') throw dbRes.reason;
-      const dbMessages = dbRes.status === 'fulfilled' ? dbRes.value.messages : [];
-      const history = historyRes.status === 'fulfilled' ? historyRes.value.map(mapEngineHistoryMessage) : [];
-      return mergeChatMessages(dbMessages, history);
-    },
+    queryFn: async () => (await sessionApi.getChatMessages(sessionId, chatId!, 100)).messages,
     enabled: Boolean(sessionId && chatId),
     staleTime: Infinity,
     gcTime: 5 * 60 * 1000,
   });
+  const history = useQuery<ChatMessageView[], Error>({
+    queryKey: ['chat-history', sessionId, chatId ?? ''],
+    queryFn: async () => (await sessionApi.getChatHistory(sessionId, chatId!, 100, false)).map(mapEngineHistoryMessage),
+    enabled: Boolean(sessionId && chatId),
+    staleTime: Infinity,
+    gcTime: 5 * 60 * 1000,
+  });
+
+  if (!stored.data && !history.data) {
+    if (stored.isError && !history.isError) return history;
+    return stored;
+  }
+  return { ...stored, data: mergeChatMessages(stored.data ?? [], history.data ?? []), isLoading: false, isError: false } as UseQueryResult<ChatMessageView[], Error>;
 }
 
 /**

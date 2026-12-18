@@ -539,6 +539,16 @@ export const auditApi = {
 // =============================================================================
 
 export const messageApi = {
+  sendBulk: (sessionId: string, numbers: string[], text: string, delayBetweenMessages: number) =>
+    request<{ batchId: string; status: string }>(`/sessions/${sessionId}/messages/send-bulk`, {
+      method: 'POST',
+      body: JSON.stringify({
+        messages: numbers.map(number => ({ chatId: `${number}@c.us`, type: 'text', content: { text } })),
+        options: { delayBetweenMessages, randomizeDelay: false, stopOnError: true },
+      }),
+    }),
+  getBatch: (sessionId: string, batchId: string) =>
+    request<{ batchId: string; status: string }>(`/sessions/${sessionId}/messages/batch/${encodeURIComponent(batchId)}`),
   sendText: (sessionId: string, chatId: string, text: string) =>
     request<MessageResponse>(`/sessions/${sessionId}/messages/send-text`, {
       method: 'POST',
